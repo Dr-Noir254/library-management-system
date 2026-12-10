@@ -1,6 +1,27 @@
 import { Link } from 'react-router-dom'
+import { useReadingList } from '../context/ReadingListContext'
 
 function BookCard({ book }) {
+  const { readingList, dispatch } = useReadingList()
+
+  const isInReadingList = readingList.some(
+    (item) => item.id === book.id,
+  )
+
+  function handleReadingListToggle() {
+    if (isInReadingList) {
+      dispatch({
+        type: 'REMOVE_BOOK',
+        payload: book.id,
+      })
+    } else {
+      dispatch({
+        type: 'ADD_BOOK',
+        payload: book,
+      })
+    }
+  }
+
   return (
     <article className="book-card">
       <span className="book-genre">
@@ -24,7 +45,19 @@ function BookCard({ book }) {
         {book.available ? 'Available' : 'Unavailable'}
       </p>
 
-      <Link to={`/books/${book.id}`}>View Details</Link>
+      <div className="book-card-actions">
+        <Link to={`/books/${book.id}`}>View Details</Link>
+
+        <button
+          type="button"
+          className="reading-list-button"
+          onClick={handleReadingListToggle}
+        >
+          {isInReadingList
+            ? 'Remove from Reading List'
+            : 'Add to Reading List'}
+        </button>
+      </div>
     </article>
   )
 }

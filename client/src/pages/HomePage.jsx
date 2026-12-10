@@ -72,10 +72,10 @@ function HomePage() {
             value={sortBy}
             onChange={(event) => setSortBy(event.target.value)}
           >
-            <option value="title-asc">Title (A–Z)</option>
-            <option value="title-desc">Title (Z–A)</option>
-            <option value="author-asc">Author (A–Z)</option>
-            <option value="author-desc">Author (Z–A)</option>
+            <option value="title-asc">Title (A-Z)</option>
+            <option value="title-desc">Title (Z-A)</option>
+            <option value="author-asc">Author (A-Z)</option>
+            <option value="author-desc">Author (Z-A)</option>
           </select>
         </div>
       </section>
