@@ -1,17 +1,71 @@
-import { useState } from 'react'
+
+import { useEffect, useState } from 'react'
+import axios from 'axios'
 
 function SpaceBookingPage() {
+  const [spaces, setSpaces] = useState([])
+  const [bookings, setBookings] = useState([])
+
   const [formData, setFormData] = useState({
-    space: '',
+    spaceId: '',
     date: '',
     startTime: '',
     endTime: '',
   })
 
+  const [loadingSpaces, setLoadingSpaces] = useState(true)
+  const [loadingBookings, setLoadingBookings] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [bookingError, setBookingError] = useState('')
 
-  const today = new Date().toLocaleDateString('en-CA')
+  const token = localStorage.getItem('access_token')
+  const apiUrl = import.meta.env.VITE_API_URL
+
+  // Calculate today's date using the user's local timezone.
+  const now = new Date()
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
+  const today = now.toISOString().slice(0, 10)
+
+  useEffect(() => {
+    async function loadSpaces() {
+      try {
+        const response = await axios.get(`${apiUrl}/spaces`)
+        const data = response.data
+
+        setSpaces(Array.isArray(data) ? data : data.value || [])
+      } catch (err) {
+        setError('Unable to load study spaces. Please refresh the page.')
+      } finally {
+        setLoadingSpaces(false)
+      }
+    }
+
+    async function loadBookings() {
+      try {
+        const response = await axios.get(
+          `${apiUrl}/bookings/my-bookings`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        )
+
+        const data = response.data
+        setBookings(Array.isArray(data) ? data : data.value || [])
+      } catch (err) {
+        setBookingError('Unable to load your bookings.')
+      } finally {
+        setLoadingBookings(false)
+      }
+    }
+
+    loadSpaces()
+    loadBookings()
+  }, [apiUrl, token])
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -25,7 +79,7 @@ function SpaceBookingPage() {
     setError('')
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     if (formData.endTime <= formData.startTime) {
@@ -33,10 +87,67 @@ function SpaceBookingPage() {
       return
     }
 
-    setError('')
-    setMessage(
-      'Your booking details have been validated. Booking submission will be available when the backend booking service is implemented.',
-    )
+    try {
+      setSubmitting(true)
+      setError('')
+      setMessage('')
+
+      await axios.post(
+        `${apiUrl}/bookings`,
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+
+      setMessage('Your study space has been booked successfully!')
+
+      setFormData({
+        spaceId: '',
+        date: '',
+        startTime: '',
+        endTime: '',
+      })
+
+      // Refresh the user's bookings after a successful submission.
+      const response = await axios.get(
+        `${apiUrl}/bookings/my-bookings`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+
+      const data = response.data
+      setBookings(Array.isArray(data) ? data : data.value || [])
+      setBookingError('')
+    } catch (err) {
+      const serverMessage = err.response?.data?.message
+
+      setError(
+        Array.isArray(serverMessage)
+          ? serverMessage.join(', ')
+          : serverMessage || 'Booking failed. Please try again.',
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  function formatDate(date) {
+    if (!date) return 'N/A'
+
+    return new Date(`${date.slice(0, 10)}T00:00:00`)
+      .toLocaleDateString()
+  }
+
+  function formatTime(time) {
+    if (!time) return 'N/A'
+
+    return time.slice(11, 16)
   }
 
   return (
@@ -49,7 +160,11 @@ function SpaceBookingPage() {
           and time.
         </p>
 
-        {error && <p className="auth-error" role="alert">{error}</p>}
+        {error && (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
 
         {message && (
           <p className="booking-success" role="status">
@@ -59,21 +174,32 @@ function SpaceBookingPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="space">Study Space</label>
+            <label htmlFor="spaceId">Study Space</label>
 
             <select
-              id="space"
-              name="space"
-              value={formData.space}
+              id="spaceId"
+              name="spaceId"
+              value={formData.spaceId}
               onChange={handleChange}
               required
+              disabled={loadingSpaces || spaces.length === 0}
             >
-              <option value="">Select a study space</option>
-              <option value="individual">Individual Study Desk</option>
-              <option value="group">Group Study Room</option>
-              <option value="computer">Computer Workstation</option>
-              <option value="quiet">Quiet Study Area</option>
+              <option value="">
+                {loadingSpaces
+                  ? 'Loading study spaces...'
+                  : 'Select a study space'}
+              </option>
+
+              {spaces.map((space) => (
+                <option key={space.id} value={space.id}>
+                  {space.name} — Capacity: {space.capacity}
+                </option>
+              ))}
             </select>
+
+            {spaces.length === 0 && !loadingSpaces && (
+              <p>No active study spaces are currently available.</p>
+            )}
           </div>
 
           <div className="form-group">
@@ -116,8 +242,57 @@ function SpaceBookingPage() {
             />
           </div>
 
-          <button type="submit">Validate Booking Details</button>
+          <button
+            type="submit"
+            disabled={submitting || loadingSpaces || spaces.length === 0}
+          >
+            {submitting ? 'Submitting...' : 'Book Study Space'}
+          </button>
         </form>
+      </section>
+
+      <section className="booking-card">
+        <h2>My Bookings</h2>
+
+        {loadingBookings && <p>Loading your bookings...</p>}
+
+        {bookingError && (
+          <p className="auth-error" role="alert">
+            {bookingError}
+          </p>
+        )}
+
+        {!loadingBookings && !bookingError && bookings.length === 0 && (
+          <p>You have not made any study space bookings yet.</p>
+        )}
+
+        {!loadingBookings && bookings.length > 0 && (
+          <div className="my-bookings-list">
+            {bookings.map((booking) => (
+              <article key={booking.id} className="booking-item">
+                <h3>{booking.space?.name || 'Study Space'}</h3>
+
+                <p>
+                  <strong>Date:</strong> {formatDate(booking.date)}
+                </p>
+
+                <p>
+                  <strong>Time:</strong>{' '}
+                  {formatTime(booking.startTime)} - {formatTime(booking.endTime)}
+                </p>
+
+                <p>
+                  <strong>Location:</strong>{' '}
+                  {booking.space?.location || 'Not specified'}
+                </p>
+
+                <p>
+                  <strong>Status:</strong> {booking.status}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </main>
   )

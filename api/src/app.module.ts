@@ -7,9 +7,13 @@ import { GenresModule } from "./genres/genres.module";
 import { BooksModule } from './books/books.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
+import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module';
+import { AdminModule } from './admin/admin.module';
+import { BookingsModule } from './bookings/bookings.module';
+import { SpacesModule } from './spaces/spaces.module';
 
 @Module({
-  imports: [PrismaModule, GenresModule, BooksModule, AuthModule, UsersModule],
+  imports: [PrismaModule, GenresModule, BooksModule, AuthModule, UsersModule, BorrowRequestsModule, AdminModule, BookingsModule, SpacesModule],
   controllers: [AppController],
   providers: [AppService],
 })

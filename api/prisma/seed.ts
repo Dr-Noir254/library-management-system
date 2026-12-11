@@ -211,8 +211,49 @@ async function main() {
     });
   }
 
+    const spaceData = [
+    {
+      name: "Individual Study Desk",
+      description: "A quiet desk for individual reading and study.",
+      location: "Reading Hall",
+      capacity: 1,
+    },
+    {
+      name: "Group Study Room",
+      description: "A shared room for collaborative learning.",
+      location: "Study Wing",
+      capacity: 6,
+    },
+    {
+      name: "Computer Workstation",
+      description: "A workstation equipped for digital research and study.",
+      location: "Computer Lab",
+      capacity: 1,
+    },
+    {
+      name: "Quiet Study Area",
+      description: "A designated quiet area for focused study.",
+      location: "Quiet Zone",
+      capacity: 1,
+    },
+  ];
+
+  for (const space of spaceData) {
+    await prisma.space.upsert({
+      where: { name: space.name },
+      update: {
+        description: space.description,
+        location: space.location,
+        capacity: space.capacity,
+        isActive: true,
+      },
+      create: space,
+    });
+  }
+
   console.log(`Successfully seeded ${genres.length} genres.`);
   console.log(`Successfully seeded ${bookData.length} books.`);
+  console.log(`Successfully seeded ${spaceData.length} study spaces.`);
 }
 
 main()
