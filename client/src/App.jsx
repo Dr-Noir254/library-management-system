@@ -7,6 +7,8 @@ import BookDetail from './pages/BookDetail'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import SpaceBookingPage from './pages/SpaceBookingPage'
+import AdminDashboard from './pages/AdminDashboard'
+import MyBorrowRequests from './pages/MyBorrowRequests'
 
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -28,6 +30,24 @@ function App() {
           element={
             <ProtectedRoute>
               <SpaceBookingPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+  path="/my-borrow-requests"
+  element={
+    <ProtectedRoute requiredRole="PATRON">
+      <MyBorrowRequests />
+    </ProtectedRoute>
+  }
+/>
+
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute requiredRole="LIBRARIAN">
+              <AdminDashboard />
             </ProtectedRoute>
           }
         />

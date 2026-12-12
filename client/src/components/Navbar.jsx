@@ -8,6 +8,14 @@ function Navbar() {
 
   const token = localStorage.getItem('access_token')
 
+  let user = null
+
+  try {
+    user = JSON.parse(localStorage.getItem('library-user'))
+  } catch {
+    user = null
+  }
+
   function handleClearList() {
     dispatch({ type: 'CLEAR_LIST' })
   }
@@ -32,6 +40,18 @@ function Navbar() {
         <Link to="/space-booking" className="navbar-link">
           Study Spaces
         </Link>
+
+        {token && user?.role === 'PATRON' && (
+          <Link to="/my-borrow-requests" className="navbar-link">
+            My Borrow Requests
+          </Link>
+        )}
+
+        {token && user?.role === 'LIBRARIAN' && (
+          <Link to="/admin" className="navbar-link">
+            Administration
+          </Link>
+        )}
 
         <span className="reading-list-count">
           Reading List: {readingList.length}

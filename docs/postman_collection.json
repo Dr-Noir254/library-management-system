@@ -1,306 +1,497 @@
-
-{
-  "info": {
-    "name": "Library Management System API",
-    "description": "Postman collection for Assignment 2: Genre CRUD, Book CRUD, authentication, JWT authorization and user profile.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:3000"
-    },
-    {
-      "key": "token",
-      "value": ""
-    },
-    {
-      "key": "genreId",
-      "value": "51ed5ad0-93bd-40b5-ad25-abc6932e4622"
-    },
-    {
-      "key": "bookId",
-      "value": ""
-    }
-  ],
-  "item": [
-    {
-      "name": "Authentication",
-      "item": [
-        {
-          "name": "Register",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Postman Patron\",\n  \"email\": \"postman@example.com\",\n  \"password\": \"SecurePass123!\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/auth/register"
-          }
-        },
-        {
-          "name": "Login",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "const response = pm.response.json();",
-                  "if (response.access_token) {",
-                  "  pm.collectionVariables.set('token', response.access_token);",
-                  "}",
-                  "pm.test('Login successful and token received', function () {",
-                  "  pm.response.to.have.status(201);",
-                  "  pm.expect(response.access_token).to.be.a('string');",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"patron@example.com\",\n  \"password\": \"SecurePass123!\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/auth/login"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Users",
-      "item": [
-        {
-          "name": "Get My Profile",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": "{{baseUrl}}/users/profile"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Genres",
-      "item": [
-        {
-          "name": "Create Genre",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "const response = pm.response.json();",
-                  "if (response.id) pm.collectionVariables.set('genreId', response.id);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Postman Test Genre\",\n  \"description\": \"A genre created through Postman.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/genres"
-          }
-        },
-        {
-          "name": "Get All Genres",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/genres"
-          }
-        },
-        {
-          "name": "Get Genre By ID",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/genres/{{genreId}}"
-          }
-        },
-        {
-          "name": "Update Genre",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"description\": \"Updated through the Postman collection.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/genres/{{genreId}}"
-          }
-        },
-        {
-          "name": "Delete Genre",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/genres/{{genreId}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Books",
-      "item": [
-        {
-          "name": "Create Book - Librarian",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "const response = pm.response.json();",
-                  "if (response.id) pm.collectionVariables.set('bookId', response.id);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Postman API Test Book\",\n  \"author\": \"Test Author\",\n  \"isbn\": \"9781234567891\",\n  \"description\": \"A book created through Postman.\",\n  \"totalCopies\": 3,\n  \"genreId\": \"{{genreId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/books"
-          }
-        },
-        {
-          "name": "Get All Books",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/books"
-          }
-        },
-        {
-          "name": "Search, Filter and Paginate Books",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/books?search=Harry&genreId={{genreId}}&page=1&limit=5"
-          }
-        },
-        {
-          "name": "Get Book By ID",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/books/{{bookId}}"
-          }
-        },
-        {
-          "name": "Update Book - Librarian",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"description\": \"Updated using Postman.\",\n  \"totalCopies\": 5\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/books/{{bookId}}"
-          }
-        },
-        {
-          "name": "Delete Book - Librarian",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": "{{baseUrl}}/books/{{bookId}}"
-          }
-        }
-      ]
-    }
-  ]
+﻿{
+    "info":  {
+                 "name":  "Library Management System API",
+                 "description":  "Full-stack Library Management System API collection. Includes authentication, users, genres, books, spaces, borrow requests, bookings and librarian administration.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "value":  "http://localhost:3000"
+                     },
+                     {
+                         "key":  "token",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "genreId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "bookId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "spaceId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "borrowRequestId",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "weekStart",
+                         "value":  "2026-12-14"
+                     },
+                     {
+                         "key":  "weekEnd",
+                         "value":  "2026-12-20"
+                     }
+                 ],
+    "item":  [
+                 {
+                     "name":  "Authentication",
+                     "item":  [
+                                  {
+                                      "name":  "Register",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"name\": \"Postman Patron\",\n  \"email\": \"postman@example.com\",\n  \"password\": \"SecurePass123!\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  "{{baseUrl}}/auth/register"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Login",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "const response = pm.response.json();",
+                                                                                    "if (response.access_token) {",
+                                                                                    "  pm.collectionVariables.set(\u0027token\u0027, response.access_token);",
+                                                                                    "}",
+                                                                                    "pm.test(\u0027Login successful and token received\u0027, function () {",
+                                                                                    "  pm.response.to.have.status(201);",
+                                                                                    "  pm.expect(response.access_token).to.be.a(\u0027string\u0027);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"email\": \"patron@example.com\",\n  \"password\": \"SecurePass123!\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  "{{baseUrl}}/auth/login"
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Users",
+                     "item":  [
+                                  {
+                                      "name":  "Get My Profile",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/users/profile"
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Genres",
+                     "item":  [
+                                  {
+                                      "name":  "Create Genre",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "const response = pm.response.json();",
+                                                                                    "if (response.id) pm.collectionVariables.set(\u0027genreId\u0027, response.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"name\": \"Postman Test Genre\",\n  \"description\": \"A genre created through Postman.\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  "{{baseUrl}}/genres"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get All Genres",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/genres"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get Genre By ID",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/genres/{{genreId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Update Genre",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"description\": \"Updated through the Postman collection.\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  "{{baseUrl}}/genres/{{genreId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Delete Genre",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{baseUrl}}/genres/{{genreId}}"
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Books",
+                     "item":  [
+                                  {
+                                      "name":  "Create Book - Librarian",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "const response = pm.response.json();",
+                                                                                    "if (response.id) pm.collectionVariables.set(\u0027bookId\u0027, response.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"title\": \"Postman API Test Book\",\n  \"author\": \"Test Author\",\n  \"isbn\": \"9781234567891\",\n  \"description\": \"A book created through Postman.\",\n  \"totalCopies\": 3,\n  \"genreId\": \"{{genreId}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  "{{baseUrl}}/books"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get All Books",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/books"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Search, Filter and Paginate Books",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/books?search=Harry\u0026genreId={{genreId}}\u0026page=1\u0026limit=5"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get Book By ID",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/books/{{bookId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Update Book - Librarian",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"description\": \"Updated using Postman.\",\n  \"totalCopies\": 5\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               },
+                                                      "url":  "{{baseUrl}}/books/{{bookId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Delete Book - Librarian",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{baseUrl}}/books/{{bookId}}"
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Spaces",
+                     "item":  [
+                                  {
+                                      "name":  "Get Active Spaces",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/spaces",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Borrow Requests",
+                     "item":  [
+                                  {
+                                      "name":  "Create Borrow Request",
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{ \"bookIds\": [\"{{bookId}}\"] }",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/borrow-requests",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get My Borrow Requests",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/borrow-requests/my-requests",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Bookings",
+                     "item":  [
+                                  {
+                                      "name":  "Create Booking",
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{ \"spaceId\": \"{{spaceId}}\", \"date\": \"2026-12-14\", \"startTime\": \"09:00\", \"endTime\": \"10:00\" }",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{baseUrl}}/bookings",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get My Bookings",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/bookings/my-bookings",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get Weekly Booking Calendar",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/bookings/calendar?startDate={{weekStart}}\u0026endDate={{weekEnd}}",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Administration (Librarian)",
+                     "item":  [
+                                  {
+                                      "name":  "Get All Borrow Requests",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/admin/borrow-requests",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Update Borrow Request Status",
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{ \"status\": \"APPROVED\" }",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PATCH",
+                                                      "url":  "{{baseUrl}}/admin/borrow-requests/{{borrowRequestId}}",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get All Bookings",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{baseUrl}}/admin/bookings",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{token}}"
+                                                                     }
+                                                                 ]
+                                                  }
+                                  }
+                              ]
+                 }
+             ]
 }

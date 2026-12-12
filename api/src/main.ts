@@ -14,7 +14,13 @@ async function bootstrap() {
   );
 
   // Enable Cross-Origin Resource Sharing
-  app.enableCors();
+  app.enableCors({
+    origin: [
+      "http://localhost:5173",
+      process.env.CLIENT_URL,
+    ].filter((origin): origin is string => Boolean(origin)),
+    credentials: true,
+  });
 
   await app.listen(process.env.PORT ?? 3000);
 }

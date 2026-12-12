@@ -9,6 +9,21 @@ function BookDetail() {
   const [book, setBook] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [requestMessage, setRequestMessage] = useState('')
+  const [requestError, setRequestError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  const token = localStorage.getItem('access_token')
+
+  let currentUser = null
+
+  try {
+    currentUser = JSON.parse(localStorage.getItem('library-user'))
+  } catch {
+    currentUser = null
+  }
+
+  const isPatron = token && currentUser?.role === 'PATRON'
 
   useEffect(() => {
     const fetchBook = async () => {
@@ -31,6 +46,38 @@ function BookDetail() {
 
     fetchBook()
   }, [id])
+
+  const handleBorrowRequest = async () => {
+    try {
+      setSubmitting(true)
+      setRequestMessage('')
+      setRequestError('')
+
+      await axios.post(
+        `${import.meta.env.VITE_API_URL}/borrow-requests`,
+        { bookIds: [id] },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+
+      setRequestMessage('Your borrow request was submitted successfully.')
+    } catch (err) {
+      console.error('Error submitting borrow request:', err)
+
+      const message = err.response?.data?.message
+
+      setRequestError(
+        Array.isArray(message)
+          ? message.join(', ')
+          : message || 'Unable to submit your borrow request. Please try again.',
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   if (loading) {
     return <p>Loading book details...</p>
@@ -61,12 +108,11 @@ function BookDetail() {
         <strong>Genre:</strong> {book.genre?.name || 'Uncategorized'}
       </p>
 
-      <p>
-        <strong>ISBN:</strong> {book.isbn}
-      </p>
+      <p><strong>ISBN:</strong> {book.isbn}</p>
 
       <p>
-        <strong>Description:</strong> {book.description || 'No description available.'}
+        <strong>Description:</strong>{' '}
+        {book.description || 'No description available.'}
       </p>
 
       <p>
@@ -76,14 +122,38 @@ function BookDetail() {
           : 'Not provided'}
       </p>
 
-      <p>
-        <strong>Total Copies:</strong> {book.totalCopies}
-      </p>
+      <p><strong>Total Copies:</strong> {book.totalCopies}</p>
 
       <p>
         <strong>Availability:</strong>{' '}
         {book.available ? 'Available' : 'Unavailable'}
       </p>
+
+      {isPatron && (
+        <section>
+          <button
+            type="button"
+            onClick={handleBorrowRequest}
+            disabled={!book.available || submitting}
+          >
+            {submitting ? 'Submitting...' : 'Request to Borrow'}
+          </button>
+
+          {requestMessage && (
+            <p role="status">{requestMessage}</p>
+          )}
+
+          {requestError && (
+            <p role="alert">{requestError}</p>
+          )}
+        </section>
+      )}
+
+      {!token && (
+        <p>
+          <Link to="/login">Log in</Link> as a patron to request this book.
+        </p>
+      )}
     </main>
   )
 }
