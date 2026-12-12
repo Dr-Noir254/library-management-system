@@ -1,4 +1,4 @@
-# Library Management System
+﻿# Library Management System
 
 ## Project Overview
 
@@ -123,29 +123,29 @@ The relational design makes the database easier to maintain, query, and expand.
 
 ```text
 library-management-system/
-├── api/
-│   ├── prisma/
-│   ├── src/
-│   │   ├── admin/
-│   │   ├── auth/
-│   │   ├── bookings/
-│   │   ├── borrow-requests/
-│   │   ├── books/
-│   │   ├── genres/
-│   │   ├── spaces/
-│   │   └── users/
-│   ├── test/
-│   └── package.json
-├── client/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   └── pages/
-│   └── package.json
-├── docs/
-│   └── postman_collection.json
-├── README.md
-└── DEPLOYMENT.md
+â”œâ”€â”€ api/
+â”‚   â”œâ”€â”€ prisma/
+â”‚   â”œâ”€â”€ src/
+â”‚   â”‚   â”œâ”€â”€ admin/
+â”‚   â”‚   â”œâ”€â”€ auth/
+â”‚   â”‚   â”œâ”€â”€ bookings/
+â”‚   â”‚   â”œâ”€â”€ borrow-requests/
+â”‚   â”‚   â”œâ”€â”€ books/
+â”‚   â”‚   â”œâ”€â”€ genres/
+â”‚   â”‚   â”œâ”€â”€ spaces/
+â”‚   â”‚   â””â”€â”€ users/
+â”‚   â”œâ”€â”€ test/
+â”‚   â””â”€â”€ package.json
+â”œâ”€â”€ client/
+â”‚   â”œâ”€â”€ src/
+â”‚   â”‚   â”œâ”€â”€ components/
+â”‚   â”‚   â”œâ”€â”€ context/
+â”‚   â”‚   â””â”€â”€ pages/
+â”‚   â””â”€â”€ package.json
+â”œâ”€â”€ docs/
+â”‚   â””â”€â”€ postman_collection.json
+â”œâ”€â”€ README.md
+â””â”€â”€ DEPLOYMENT.md
 ```
 
 ## Prerequisites
@@ -267,10 +267,10 @@ Administrative endpoints require librarian authorization. Authenticated endpoint
 
 The borrowing workflow follows controlled status transitions:
 
-- `REQUESTED` → `APPROVED` or `CANCELLED`
-- `APPROVED` → `BORROWED` or `CANCELLED`
-- `BORROWED` → `RETURNED` or `OVERDUE`
-- `OVERDUE` → `RETURNED`
+- `REQUESTED` â†’ `APPROVED` or `CANCELLED`
+- `APPROVED` â†’ `BORROWED` or `CANCELLED`
+- `BORROWED` â†’ `RETURNED` or `OVERDUE`
+- `OVERDUE` â†’ `RETURNED`
 
 The default borrowing period is 14 days. Late returns incur a fine of KES 10 per overdue day.
 
@@ -336,3 +336,47 @@ Deployment instructions, environment configuration, database migration procedure
 ## Author
 
 Developed as a PLP Academy Library Management System capstone project.
+
+
+## Live Deployment
+
+The Library Management System is deployed and accessible online.
+
+| Component | Platform | Live URL |
+|---|---|---|
+| Frontend | Vercel | https://library-management-system-kohl-one.vercel.app/ |
+| Backend API | Render | https://library-management-api-esq1.onrender.com |
+| Database | Neon | PostgreSQL |
+
+### Production Verification
+
+The following application workflows have been tested against the deployed system:
+
+- [x] Book catalogue loads successfully.
+- [x] User login works.
+- [x] Librarian login and dashboard access work.
+- [x] Patrons can submit borrowing requests.
+- [x] Librarians can approve borrowing requests.
+- [x] Librarians can issue books and mark them as returned.
+- [x] Study-space bookings work.
+- [x] Weekly study-space booking calendar works.
+- [x] Backend API connects successfully to the production database.
+
+### Application Screenshots
+
+Screenshots of the deployed application are available in `docs/screenshots/`.
+
+| Screenshot | Description |
+|---|---|
+| [Homepage](docs/screenshots/01-homepage.png) | Homepage and book catalogue |
+| [Book Details](docs/screenshots/02-book-details.png) | Individual book information |
+| [Patron Requests](docs/screenshots/03-patron-requests.png) | Patron borrowing requests |
+| [Admin Dashboard](docs/screenshots/04-admin-dashboard.png) | Librarian administration dashboard |
+| [Borrow Management](docs/screenshots/05-borrow-management.png) | Borrowing request management |
+| [Space Booking](docs/screenshots/06-space-booking.png) | Study-space booking interface |
+| [Weekly Calendar](docs/screenshots/07-weekly-calendar.png) | Weekly booking calendar |
+| [Login](docs/screenshots/08-login.png) | User authentication interface |
+
+### Deployment Documentation
+
+For deployment configuration, environment variables, database migrations and troubleshooting, see [DEPLOYMENT.md](DEPLOYMENT.md).
