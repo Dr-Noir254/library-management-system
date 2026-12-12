@@ -535,3 +535,171 @@
   color: white;
   background: var(--primary);
 }
+
+
+/* Weekly study space calendar */
+
+.booking-page {
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.booking-calendar-card {
+  width: min(100%, 1100px);
+  padding: 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.calendar-heading h2 {
+  color: var(--heading);
+  margin-bottom: 6px;
+}
+
+.calendar-heading p,
+.calendar-date-range {
+  color: var(--muted);
+}
+
+.calendar-navigation {
+  display: flex;
+  gap: 8px;
+}
+
+.calendar-navigation button {
+  min-height: 38px;
+  padding: 8px 13px;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar-navigation button:hover {
+  background: var(--border);
+}
+
+.calendar-date-range {
+  margin: 18px 0;
+  font-weight: 600;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(130px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.calendar-day {
+  min-height: 190px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.calendar-day-today {
+  border: 2px solid var(--primary);
+}
+
+.calendar-day-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.calendar-day-heading strong {
+  color: var(--heading);
+}
+
+.calendar-day-heading span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.calendar-empty {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.calendar-bookings {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.calendar-booking {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px;
+  background: rgba(85, 70, 199, 0.09);
+  border-left: 3px solid var(--primary);
+  border-radius: 7px;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.calendar-booking strong {
+  color: var(--heading);
+}
+
+.calendar-booking span {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.calendar-booking small {
+  color: var(--muted);
+}
+
+.calendar-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.calendar-legend-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--primary);
+  border-radius: 50%;
+}
+
+@media (max-width: 600px) {
+  .booking-calendar-card {
+    padding: 20px 14px;
+  }
+
+  .calendar-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .calendar-grid {
+    grid-template-columns: repeat(7, minmax(145px, 1fr));
+  }
+}
+

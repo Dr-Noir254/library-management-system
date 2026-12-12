@@ -190,4 +190,92 @@ describe("BookingsService", () => {
       });
     });
   });
+
+
+  describe("findCalendarBookings", () => {
+    const calendarBookings = [
+      {
+        id: "booking-1",
+        date: new Date("2026-12-14T00:00:00.000Z"),
+        startTime: new Date("1970-01-01T09:00:00.000Z"),
+        endTime: new Date("1970-01-01T10:00:00.000Z"),
+        status: BookingStatus.CONFIRMED,
+        space: {
+          id: bookingDto.spaceId,
+          name: "Study Room A",
+          location: "First Floor",
+          capacity: 6,
+        },
+      },
+    ];
+
+    it("should return confirmed bookings within the requested date range", async () => {
+      prisma.booking.findMany.mockResolvedValue(calendarBookings);
+
+      const result = await service.findCalendarBookings(
+        "2026-12-14",
+        "2026-12-20",
+      );
+
+      expect(result).toEqual(calendarBookings);
+
+      expect(prisma.booking.findMany).toHaveBeenCalledWith({
+        where: {
+          date: {
+            gte: new Date("2026-12-14T00:00:00.000Z"),
+            lt: new Date("2026-12-21T00:00:00.000Z"),
+          },
+          status: BookingStatus.CONFIRMED,
+        },
+        select: {
+          id: true,
+          date: true,
+          startTime: true,
+          endTime: true,
+          status: true,
+          space: {
+            select: {
+              id: true,
+              name: true,
+              location: true,
+              capacity: true,
+            },
+          },
+        },
+        orderBy: [
+          { date: "asc" },
+          { startTime: "asc" },
+        ],
+      });
+    });
+
+    it("should return an empty array when no confirmed bookings exist", async () => {
+      prisma.booking.findMany.mockResolvedValue([]);
+
+      const result = await service.findCalendarBookings(
+        "2026-12-14",
+        "2026-12-20",
+      );
+
+      expect(result).toEqual([]);
+    });
+
+    it("should exclude cancelled bookings through the database query", async () => {
+      prisma.booking.findMany.mockResolvedValue([]);
+
+      await service.findCalendarBookings(
+        "2026-12-14",
+        "2026-12-20",
+      );
+
+      expect(prisma.booking.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            status: BookingStatus.CONFIRMED,
+          }),
+        }),
+      );
+    });
+  });
+
 });
