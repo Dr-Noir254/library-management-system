@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Post,
+  Query,
   Req,
   UseGuards,
 } from "@nestjs/common";
@@ -12,6 +13,7 @@ import { Request } from "express";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { BookingsService } from "./bookings.service";
 import { CreateBookingDto } from "./dto/create-booking.dto";
+import { CalendarQueryDto } from "./dto/calendar-query.dto";
 
 interface AuthenticatedRequest extends Request {
   user: {
@@ -40,5 +42,13 @@ export class BookingsController {
   @Get("my-bookings")
   findMyBookings(@Req() request: AuthenticatedRequest) {
     return this.bookingsService.findMyBookings(request.user.id);
+  }
+
+  @Get("calendar")
+  findCalendarBookings(@Query() query: CalendarQueryDto) {
+    return this.bookingsService.findCalendarBookings(
+      query.startDate,
+      query.endDate,
+    );
   }
 }

@@ -2,9 +2,65 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 
+function getLocalDateString(date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+function addDays(dateString, numberOfDays) {
+  const [year, month, day] = dateString.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
+
+  date.setDate(date.getDate() + numberOfDays)
+
+  return getLocalDateString(date)
+}
+
+function getMonday(date) {
+  const monday = new Date(date)
+  const day = monday.getDay()
+  const difference = day === 0 ? -6 : 1 - day
+
+  monday.setDate(monday.getDate() + difference)
+
+  return getLocalDateString(monday)
+}
+
+function formatDisplayDate(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number)
+
+  return new Date(year, month - 1, day).toLocaleDateString(
+    undefined,
+    { day: 'numeric', month: 'short' },
+  )
+}
+
+function formatTime(time) {
+  if (!time) return 'N/A'
+
+  const timeString = time.includes('T')
+    ? time.slice(11, 16)
+    : time.slice(0, 5)
+
+  const [hours, minutes] = timeString.split(':').map(Number)
+
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) {
+    return 'N/A'
+  }
+
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(
+    undefined,
+    { hour: 'numeric', minute: '2-digit' },
+  )
+}
+
 function SpaceBookingPage() {
   const [spaces, setSpaces] = useState([])
   const [bookings, setBookings] = useState([])
+  const [calendarBookings, setCalendarBookings] = useState([])
 
   const [formData, setFormData] = useState({
     spaceId: '',
@@ -15,19 +71,36 @@ function SpaceBookingPage() {
 
   const [loadingSpaces, setLoadingSpaces] = useState(true)
   const [loadingBookings, setLoadingBookings] = useState(true)
+  const [loadingCalendar, setLoadingCalendar] = useState(true)
   const [submitting, setSubmitting] = useState(false)
 
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [bookingError, setBookingError] = useState('')
+  const [calendarError, setCalendarError] = useState('')
+
+  const [weekStart, setWeekStart] = useState(() => getMonday(new Date()))
+  const [calendarRefresh, setCalendarRefresh] = useState(0)
 
   const token = localStorage.getItem('access_token')
   const apiUrl = import.meta.env.VITE_API_URL
 
-  // Calculate today's date using the user's local timezone.
-  const now = new Date()
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
-  const today = now.toISOString().slice(0, 10)
+  const today = getLocalDateString(new Date())
+  const weekEnd = addDays(weekStart, 6)
+
+  const weekDays = Array.from({ length: 7 }, (_, index) => {
+    const date = addDays(weekStart, index)
+
+    const [year, month, day] = date.split('-').map(Number)
+
+    return {
+      date,
+      name: new Date(year, month - 1, day).toLocaleDateString(
+        undefined,
+        { weekday: 'short' },
+      ),
+    }
+  })
 
   useEffect(() => {
     async function loadSpaces() {
@@ -36,7 +109,7 @@ function SpaceBookingPage() {
         const data = response.data
 
         setSpaces(Array.isArray(data) ? data : data.value || [])
-      } catch (err) {
+      } catch {
         setError('Unable to load study spaces. Please refresh the page.')
       } finally {
         setLoadingSpaces(false)
@@ -56,7 +129,7 @@ function SpaceBookingPage() {
 
         const data = response.data
         setBookings(Array.isArray(data) ? data : data.value || [])
-      } catch (err) {
+      } catch {
         setBookingError('Unable to load your bookings.')
       } finally {
         setLoadingBookings(false)
@@ -66,6 +139,40 @@ function SpaceBookingPage() {
     loadSpaces()
     loadBookings()
   }, [apiUrl, token])
+
+  useEffect(() => {
+    async function loadCalendar() {
+      try {
+        setLoadingCalendar(true)
+        setCalendarError('')
+
+        const response = await axios.get(
+          `${apiUrl}/bookings/calendar`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            params: {
+              startDate: weekStart,
+              endDate: weekEnd,
+            },
+          },
+        )
+
+        const data = response.data
+        setCalendarBookings(Array.isArray(data) ? data : data.value || [])
+      } catch (err) {
+        setCalendarError(
+          err.response?.data?.message ||
+            'Unable to load the weekly booking calendar.',
+        )
+      } finally {
+        setLoadingCalendar(false)
+      }
+    }
+
+    loadCalendar()
+  }, [apiUrl, token, weekStart, weekEnd, calendarRefresh])
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -111,7 +218,6 @@ function SpaceBookingPage() {
         endTime: '',
       })
 
-      // Refresh the user's bookings after a successful submission.
       const response = await axios.get(
         `${apiUrl}/bookings/my-bookings`,
         {
@@ -124,6 +230,8 @@ function SpaceBookingPage() {
       const data = response.data
       setBookings(Array.isArray(data) ? data : data.value || [])
       setBookingError('')
+
+      setCalendarRefresh((previous) => previous + 1)
     } catch (err) {
       const serverMessage = err.response?.data?.message
 
@@ -144,10 +252,10 @@ function SpaceBookingPage() {
       .toLocaleDateString()
   }
 
-  function formatTime(time) {
-    if (!time) return 'N/A'
-
-    return time.slice(11, 16)
+  function getBookingsForDay(date) {
+    return calendarBookings.filter(
+      (booking) => booking.date?.slice(0, 10) === date,
+    )
   }
 
   return (
@@ -249,6 +357,107 @@ function SpaceBookingPage() {
             {submitting ? 'Submitting...' : 'Book Study Space'}
           </button>
         </form>
+      </section>
+
+      <section className="booking-calendar-card">
+        <div className="calendar-heading">
+          <div>
+            <h2>Weekly Study Space Calendar</h2>
+            <p>View confirmed bookings across all study spaces.</p>
+          </div>
+
+          <div className="calendar-navigation">
+            <button
+              type="button"
+              onClick={() => setWeekStart(addDays(weekStart, -7))}
+              aria-label="Previous week"
+            >
+              &larr;
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setWeekStart(getMonday(new Date()))}
+            >
+              This week
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setWeekStart(addDays(weekStart, 7))}
+              aria-label="Next week"
+            >
+              &rarr;
+            </button>
+          </div>
+        </div>
+
+        <p className="calendar-date-range">
+          {formatDisplayDate(weekStart)} – {formatDisplayDate(weekEnd)}
+        </p>
+
+        {calendarError && (
+          <p className="auth-error" role="alert">
+            {calendarError}
+          </p>
+        )}
+
+        {loadingCalendar ? (
+          <p>Loading weekly calendar...</p>
+        ) : !calendarError ? (
+          <div className="calendar-grid">
+            {weekDays.map((day) => {
+              const dayBookings = getBookingsForDay(day.date)
+
+              return (
+                <article
+                  key={day.date}
+                  className={`calendar-day ${
+                    day.date === today ? 'calendar-day-today' : ''
+                  }`}
+                >
+                  <div className="calendar-day-heading">
+                    <strong>{day.name}</strong>
+                    <span>{formatDisplayDate(day.date)}</span>
+                  </div>
+
+                  {dayBookings.length === 0 ? (
+                    <p className="calendar-empty">No bookings</p>
+                  ) : (
+                    <div className="calendar-bookings">
+                      {dayBookings.map((booking) => (
+                        <div
+                          key={booking.id}
+                          className="calendar-booking"
+                        >
+                          <strong>{booking.space?.name || 'Study Space'}</strong>
+
+                          <span>
+                            {formatTime(booking.startTime)} –{' '}
+                            {formatTime(booking.endTime)}
+                          </span>
+
+                          <small>
+                            {booking.space?.location || 'Location not specified'}
+                          </small>
+
+                          <small>
+                            Capacity: {booking.space?.capacity ?? 'N/A'}
+                          </small>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              )
+            })}
+          </div>
+        ) : null}
+
+        <div className="calendar-legend">
+          <span className="calendar-legend-dot" />
+          Confirmed booking
+        </div>
       </section>
 
       <section className="booking-card">

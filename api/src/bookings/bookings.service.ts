@@ -105,6 +105,48 @@ export class BookingsService {
     });
   }
 
+async findCalendarBookings(startDate: string, endDate: string) {
+  const start = new Date(`${startDate}T00:00:00.000Z`);
+  const end = new Date(`${endDate}T00:00:00.000Z`);
+
+  const endExclusive = new Date(
+    end.getTime() + 24 * 60 * 60 * 1000,
+  );
+
+  return this.prisma.booking.findMany({
+    where: {
+      date: {
+        gte: start,
+        lt: endExclusive,
+      },
+      status: BookingStatus.CONFIRMED,
+    },
+    select: {
+      id: true,
+      date: true,
+      startTime: true,
+      endTime: true,
+      status: true,
+      space: {
+        select: {
+          id: true,
+          name: true,
+          location: true,
+          capacity: true,
+        },
+      },
+    },
+    orderBy: [
+      {
+        date: "asc",
+      },
+      {
+        startTime: "asc",
+      },
+    ],
+  });
+}
+
   async findAllBookings() {
   return this.prisma.booking.findMany({
     include: {

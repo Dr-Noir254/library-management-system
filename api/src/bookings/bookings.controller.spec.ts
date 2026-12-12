@@ -8,9 +8,10 @@ describe("BookingsController", () => {
   let controller: BookingsController;
 
   const bookingsService = {
-    create: jest.fn(),
-    findMyBookings: jest.fn(),
-  };
+  create: jest.fn(),
+  findMyBookings: jest.fn(),
+  findCalendarBookings: jest.fn(),
+};
 
   const request = {
     user: {
@@ -82,4 +83,41 @@ describe("BookingsController", () => {
       );
     });
   });
+
+
+  describe("findCalendarBookings", () => {
+    it("should retrieve calendar bookings for the requested date range", async () => {
+      const query = {
+        startDate: "2026-12-14",
+        endDate: "2026-12-20",
+      };
+
+      const expectedBookings = [
+        {
+          id: "booking-1",
+          date: new Date("2026-12-15T00:00:00.000Z"),
+          status: "CONFIRMED",
+          space: {
+            id: "space-1",
+            name: "Study Room A",
+          },
+        },
+      ];
+
+      bookingsService.findCalendarBookings.mockResolvedValue(
+        expectedBookings,
+      );
+
+      const result = await controller.findCalendarBookings(query);
+
+      expect(result).toEqual(expectedBookings);
+      expect(
+        bookingsService.findCalendarBookings,
+      ).toHaveBeenCalledWith(
+        "2026-12-14",
+        "2026-12-20",
+      );
+    });
+  });
+
 });
